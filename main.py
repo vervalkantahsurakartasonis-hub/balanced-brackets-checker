@@ -29,11 +29,12 @@ _FALSE = b"false\n"
 def is_balanced(line: bytes) -> bool:
     """True when the line's brackets nest and close in reverse order."""
     stack = bytearray()  # expected closers of the brackets still open
+    push = stack.append  # bound once; this loop is the hot path
     expected = _EXPECTED_CLOSER
     for byte in line.translate(None, _NON_BRACKETS):
         closer = expected[byte]
         if closer:
-            stack.append(closer)
+            push(closer)
         elif stack and stack[-1] == byte:
             del stack[-1]
         else:
